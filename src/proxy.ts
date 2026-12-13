@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refresca la sesión de Supabase y manda a /login a quien no haya iniciado sesión.
+// App de una sola usuaria: si no hay sesión, entra sola con la cuenta del negocio
+// (APP_EMAIL y APP_PASSWORD, guardadas en el servidor). Si esas variables no existen
+// o fallan, se muestra la pantalla de /login como antes.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -25,7 +27,15 @@ export async function proxy(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
-  const haySesion = Boolean(data?.claims);
+  let haySesion = Boolean(data?.claims);
+
+  if (!haySesion && process.env.APP_EMAIL && process.env.APP_PASSWORD) {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: process.env.APP_EMAIL,
+      password: process.env.APP_PASSWORD,
+    });
+    haySesion = !error;
+  }
   const enLogin = request.nextUrl.pathname.startsWith("/login");
 
   if (!haySesion && !enLogin) {

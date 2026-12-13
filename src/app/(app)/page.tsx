@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Flower2, Wallet, Boxes, TrendingUp, HandCoins, PackagePlus } from "lucide-react";
-import SalirButton from "@/components/SalirButton";
 import { createClient } from "@/lib/supabase/server";
 import { dinero, hoy, nombreDelMes, rangoDelMes } from "@/lib/format";
 import type { Resumen } from "@/lib/types";
@@ -55,7 +54,6 @@ export default async function Inicio() {
             <p className="text-sm text-lila-500">{nombreDelMes(hoy())}</p>
           </div>
         </div>
-        <SalirButton />
       </header>
 
       <div className="detalle-dorado" />
